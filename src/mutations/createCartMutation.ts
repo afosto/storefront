@@ -8,11 +8,6 @@ export interface CreateCartInputCustomer {
   organisation?: OrganisationInput;
   organisationId?: string;
   projectId?: string;
-  /**
-   * The token of the signed-in customer. Afosto needs it to put an existing contact,
-   * organisation or project on a cart created with the storefront token. `createCart` fills it
-   * in with the stored user token when you leave it out.
-   */
   userToken?: string;
   notes?: string;
   reference?: string;
