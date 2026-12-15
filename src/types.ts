@@ -350,6 +350,11 @@ export interface CustomerInput {
   contactId?: string;
   organisation?: OrganisationInput;
   organisationId?: string;
+  /**
+   * The token of the signed-in customer. Afosto needs it to put an existing contact or
+   * organisation on a cart with the storefront token.
+   */
+  userToken?: string;
   notes?: string;
   reference?: string;
 }
