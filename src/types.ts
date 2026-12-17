@@ -197,6 +197,7 @@ export enum PaymentMethodCodes {
   klarna = 'KLARNA',
   klarnaNow = 'KLARNA_NOW',
   klarnaOverTime = 'KLARNA_OVER_TIME',
+  manualBankTransfer = 'MANUAL_BANK_TRANSFER',
   manualCard = 'MANUAL_CARD',
   manualGiftCard = 'MANUAL_GIFT_CARD',
   mbWay = 'MB_WAY',
