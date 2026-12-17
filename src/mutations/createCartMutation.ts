@@ -8,6 +8,7 @@ export interface CreateCartInputCustomer {
   organisation?: OrganisationInput;
   organisationId?: string;
   projectId?: string;
+  userToken?: string;
   notes?: string;
   reference?: string;
   locale?: string;

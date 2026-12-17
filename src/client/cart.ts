@@ -10,6 +10,7 @@ import {
   type ConfirmCartResponse,
   createCartMutation,
   type CreateCartInput,
+  type CreateCartInputCustomer,
   type CreateCartResponse,
   removeCouponFromCartMutation,
   type RemoveCouponFromCartInput,
@@ -30,6 +31,7 @@ export const createCartClient = ({
   config,
   request,
   cartToken: store,
+  userToken,
   getSessionID,
 }: ClientContext) => {
   /**
@@ -75,13 +77,37 @@ export const createCartClient = ({
   };
 
   /**
+   * Add the stored user token to a customer that points at an existing contact, organisation or
+   * project. Afosto only puts those on a cart created with the storefront token when the token of
+   * the signed-in customer comes along. A token the caller passes wins; without one the field
+   * stays out.
+   */
+  const withUserToken = (customer?: CreateCartInputCustomer) => {
+    if (!customer || customer.userToken) {
+      return customer;
+    }
+
+    const { contactId, organisationId, projectId } = customer;
+
+    if (!contactId && !organisationId && !projectId) {
+      return customer;
+    }
+
+    const token = userToken.getUserToken();
+
+    return token ? { ...customer, userToken: token } : customer;
+  };
+
+  /**
    * Create a cart
    */
   const createCart = async (input: CreateCartInput['cartInput'] = {}) => {
+    const customer = withUserToken(input.customer);
     const response = await request<CreateCartResponse, CreateCartInput>(createCartMutation, {
       cartInput: {
         sessionId: getSessionID() ?? undefined,
         ...input,
+        ...(customer ? { customer } : {}),
       },
     });
     const createdCart = response?.createCart?.cart || null;
