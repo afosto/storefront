@@ -1,5 +1,13 @@
 # @afosto/storefront
 
+## 5.2.0
+
+### Minor Changes
+
+- [#108](https://github.com/afosto/storefront/pull/108) [`e7a330a`](https://github.com/afosto/storefront/commit/e7a330a406f3c8b126808287c8718110beb7cdf5) Thanks [@afosto-portal](https://github.com/apps/afosto-portal)! - Add `manualBankTransfer` (`MANUAL_BANK_TRANSFER`) to `PaymentMethodCodes`. Afosto returns this code for
+  a bank transfer the shop handles itself, next to `BANK_TRANSFER` for one that runs through a payment
+  provider.
+
 ## 5.1.1
 
 ### Patch Changes
