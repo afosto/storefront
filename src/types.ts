@@ -352,6 +352,7 @@ export interface CustomerInput {
   contactId?: string;
   organisation?: OrganisationInput;
   organisationId?: string;
+  userToken?: string;
   notes?: string;
   reference?: string;
 }

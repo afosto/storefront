@@ -106,6 +106,20 @@ Use this when you manually want to create a new cart.
 const cart = await client.createCart();
 ```
 
+To put a signed-in customer on the new cart, pass their contact, organisation or project id.
+`createCart` sends the stored user token along with it, because Afosto needs that token to link an
+existing contact, organisation or project to a cart. Pass `userToken` yourself to send a different
+token. When nobody is signed in, the field is left out.
+
+```js
+const cart = await client.createCart({
+  customer: {
+    contactId: 'contact-id',
+    organisationId: 'organisation-id',
+  },
+});
+```
+
 ### Get cart information
 
 Fetch the cart information if a cart exists. Returns null when no cart exists.

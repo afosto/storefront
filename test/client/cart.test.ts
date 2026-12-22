@@ -7,7 +7,12 @@ import {
   mockOperationSequence,
 } from '../msw/graphql';
 import { cartNotFoundError, cartSnakeCase, recreatedCartSnakeCase } from '../msw/fixtures/cart';
-import { CART_TOKEN_STORAGE_KEY, STOREFRONT_TOKEN, createTestClient } from './helpers';
+import {
+  CART_TOKEN_STORAGE_KEY,
+  STOREFRONT_TOKEN,
+  createSignedInClient,
+  createTestClient,
+} from './helpers';
 
 /**
  * Cart domain: the autoCreate flow, input validation and what is sent. Stale
@@ -57,6 +62,68 @@ describe('cart', () => {
       const cart = await createTestClient().createCart();
 
       expect(cart?.id).toBe(CART_ID);
+    });
+
+    describe('user token on the customer', () => {
+      const captureCustomer = () => {
+        const captured: { customer?: unknown; authorization?: string | null } = {};
+        server.use(
+          mockOperation('CreateCart', { createCart: { cart: cartSnakeCase } }, info => {
+            captured.customer = (info.variables.cart_input as Record<string, unknown>).customer;
+            captured.authorization = info.authorization;
+          }),
+        );
+        return captured;
+      };
+
+      it.each([
+        ['contactId', { contactId: 'CO_1' }, { contact_id: 'CO_1' }],
+        ['organisationId', { organisationId: 'OR_1' }, { organisation_id: 'OR_1' }],
+        ['projectId', { projectId: 'PR_1' }, { project_id: 'PR_1' }],
+      ])('adds the stored user token next to an existing %s', async (_, customer, sent) => {
+        const { client, userToken } = createSignedInClient();
+        const captured = captureCustomer();
+
+        await client.createCart({ customer });
+
+        expect(captured.customer).toEqual({ ...sent, user_token: userToken });
+        expect(captured.authorization).toBe(`Bearer ${STOREFRONT_TOKEN}`);
+      });
+
+      it('keeps a user token the caller passes', async () => {
+        const { client } = createSignedInClient();
+        const captured = captureCustomer();
+
+        await client.createCart({ customer: { contactId: 'CO_1', userToken: 'own-token' } });
+
+        expect(captured.customer).toEqual({ contact_id: 'CO_1', user_token: 'own-token' });
+      });
+
+      it('leaves the field out when nobody is signed in', async () => {
+        const captured = captureCustomer();
+
+        await createTestClient().createCart({ customer: { contactId: 'CO_1' } });
+
+        expect(captured.customer).toEqual({ contact_id: 'CO_1' });
+      });
+
+      it('leaves the field out for a customer without an existing contact, organisation or project', async () => {
+        const { client } = createSignedInClient();
+        const captured = captureCustomer();
+
+        await client.createCart({ customer: { notes: 'Leave at the door' } });
+
+        expect(captured.customer).toEqual({ notes: 'Leave at the door' });
+      });
+
+      it('sends no customer when none is given', async () => {
+        const { client } = createSignedInClient();
+        const captured = captureCustomer();
+
+        await client.createCart();
+
+        expect(captured.customer).toBeUndefined();
+      });
     });
   });
 
