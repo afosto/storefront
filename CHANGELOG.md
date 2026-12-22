@@ -1,5 +1,11 @@
 # @afosto/storefront
 
+## 5.3.0
+
+### Minor Changes
+
+- [#110](https://github.com/afosto/storefront/pull/110) [`bb299d7`](https://github.com/afosto/storefront/commit/bb299d784e4965453794b810067415770cc37c51) Thanks [@afosto-portal](https://github.com/apps/afosto-portal)! - Add `vdhoef` (`VDHOEF`) to `Carriers`, so `CarrierKey` covers Van de Hoef Logistiek.
+
 ## 5.2.0
 
 ### Minor Changes
