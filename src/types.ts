@@ -138,6 +138,7 @@ export enum Carriers {
   postnl = 'POSTNL',
   sendcloud = 'SENDCLOUD',
   ups = 'UPS',
+  vdhoef = 'VDHOEF',
 }
 
 export type CarrierKey = keyof typeof Carriers;
